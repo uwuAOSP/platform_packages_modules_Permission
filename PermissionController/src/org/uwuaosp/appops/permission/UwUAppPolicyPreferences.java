@@ -32,7 +32,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 
-/** Adds Settings policy editors to the existing permission categories. */
+/** Adds uwu policy entries to the existing permission categories. */
 public final class UwUAppPolicyPreferences implements DefaultLifecycleObserver {
     private static final String PACKAGE = "com.android.settings";
     private static final Uri URI = Uri.parse("content://org.uwuaosp.appops");
@@ -104,8 +104,12 @@ public final class UwUAppPolicyPreferences implements DefaultLifecycleObserver {
                                                 new ComponentName(
                                                         PACKAGE,
                                                         "org.uwuaosp.appops.AppPolicyActivity"))
-                                        .putExtra(Intent.EXTRA_PACKAGE_NAME, mPackageName)
-                                        .putExtra("feature", feature);
+                                         .putExtra(Intent.EXTRA_PACKAGE_NAME, mPackageName)
+                                         .putExtra("feature", feature);
+                        if (!"jump".equals(feature)) {
+                            intent = UwUAppPolicyDetail.createIntent(
+                                    mFragment.requireContext(), mPackageName, feature, mUser);
+                        }
                         try {
                             mFragment.requireActivity().startActivityAsUser(intent, mUser);
                         } catch (android.content.ActivityNotFoundException | SecurityException e) {

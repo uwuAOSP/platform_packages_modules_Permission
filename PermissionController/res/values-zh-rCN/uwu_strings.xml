@@ -12,4 +12,11 @@
     <string name="uwu_control_jump_description">管理应用发起和接收其他应用跳转的权限</string>
     <string name="uwu_control_sensor_description">管理应用访问设备传感器的权限</string>
     <string name="uwu_control_retry">点按重试</string>
+    <string name="uwu_control_clipboard_read">剪贴板读取</string>
+    <string name="uwu_control_clipboard_write">剪贴板写入</string>
+    <string name="uwu_control_sensor_block_on_launch">打开后禁止 6 秒</string>
+    <string name="uwu_control_sensor_block_always">永久禁止</string>
+    <string name="uwu_control_system_managed">由系统管理</string>
+    <string name="uwu_control_clipboard_prompts_off">剪贴板访问询问已关闭。已保存的“询问”选项将在开启询问后生效。</string>
+    <string name="uwu_control_save_failed">无法保存应用策略</string>
 </resources>

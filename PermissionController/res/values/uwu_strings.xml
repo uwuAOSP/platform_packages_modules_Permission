@@ -12,4 +12,11 @@
     <string name="uwu_control_jump_description">Manage which apps can open other apps and be opened by them</string>
     <string name="uwu_control_sensor_description">Manage which apps can access device sensors</string>
     <string name="uwu_control_retry">Tap to retry</string>
+    <string name="uwu_control_clipboard_read">Clipboard read access</string>
+    <string name="uwu_control_clipboard_write">Clipboard write access</string>
+    <string name="uwu_control_sensor_block_on_launch">Block for 6 seconds after opening</string>
+    <string name="uwu_control_sensor_block_always">Always block</string>
+    <string name="uwu_control_system_managed">Managed by the system</string>
+    <string name="uwu_control_clipboard_prompts_off">Clipboard access prompts are turned off. Saved Ask choices will take effect when prompts are turned on.</string>
+    <string name="uwu_control_save_failed">Could not save the app policy</string>
 </resources>
