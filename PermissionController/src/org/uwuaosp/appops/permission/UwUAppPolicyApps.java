@@ -123,8 +123,12 @@ public final class UwUAppPolicyApps implements DefaultLifecycleObserver {
                                 new ComponentName(
                                         "com.android.settings",
                                         "org.uwuaosp.appops.AppPolicyActivity"))
-                        .putExtra(Intent.EXTRA_PACKAGE_NAME, packageName)
-                        .putExtra("feature", mFeature);
+                         .putExtra(Intent.EXTRA_PACKAGE_NAME, packageName)
+                         .putExtra("feature", mFeature);
+        if (!"jump".equals(mFeature)) {
+            intent = UwuAppPolicyDetail.createIntent(
+                    mFragment.requireContext(), packageName, mFeature, user);
+        }
         try {
             mFragment.requireActivity().startActivityAsUser(intent, user);
         } catch (ActivityNotFoundException | SecurityException e) {

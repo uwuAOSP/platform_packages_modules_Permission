@@ -117,6 +117,7 @@ import java.util.Set;
 @RequiresApi(Build.VERSION_CODES.VANILLA_ICE_CREAM)
 public class AppPermissionFragment extends SettingsWithLargeHeader
         implements AppPermissionViewModel.ConfirmDialogShowingFragment {
+    private org.uwuaosp.appops.permission.UwuAppPolicyDetail mUwuPolicyDetail;
     private static final String LOG_TAG = "AppPermissionFragment";
     private static final long POST_DELAY_MS = 20;
     private static final long EDIT_PHOTOS_BUTTON_ANIMATION_LENGTH_MS = 200L;
@@ -183,6 +184,13 @@ public class AppPermissionFragment extends SettingsWithLargeHeader
         mPackageLabel = BidiFormatter.getInstance().unicodeWrap(
                 KotlinUtils.INSTANCE.getPackageLabel(getActivity().getApplication(), mPackageName,
                         mUser));
+        if (org.uwuaosp.appops.permission.UwuAppPolicyDetail.supports(mPermGroupName)) {
+            mPackageIcon = KotlinUtils.INSTANCE.getBadgedPackageIcon(
+                    getActivity().getApplication(), mPackageName, mUser);
+            mUwuPolicyDetail = new org.uwuaosp.appops.permission.UwuAppPolicyDetail(
+                    this, mPackageName, mPermGroupName, mUser);
+            return;
+        }
         mPermGroupLabel = KotlinUtils.INSTANCE.getPermGroupLabel(getContext(),
                 mPermGroupName).toString();
         mPackageIcon = KotlinUtils.INSTANCE.getBadgedPackageIcon(getActivity().getApplication(),
@@ -269,6 +277,11 @@ public class AppPermissionFragment extends SettingsWithLargeHeader
         mIsInitialLoad = true;
 
         setHeader(mPackageIcon, mPackageLabel, null, null, false);
+
+        if (mUwuPolicyDetail != null) {
+            mUwuPolicyDetail.bind(mPackageLabel);
+            return super.onCreateView(inflater, container, savedInstanceState);
+        }
 
         String text = null;
         if (MultiDeviceUtils.isDefaultDeviceId(mPersistentDeviceId)) {

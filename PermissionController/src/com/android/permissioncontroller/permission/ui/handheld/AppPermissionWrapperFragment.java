@@ -16,10 +16,16 @@
 
 package com.android.permissioncontroller.permission.ui.handheld;
 
+import android.content.Intent;
+
 import androidx.annotation.NonNull;
 import androidx.preference.PreferenceFragmentCompat;
 
+import com.android.modules.utils.build.SdkLevel;
 import com.android.permissioncontroller.permission.compat.AppPermissionFragmentCompat;
+import com.android.permissioncontroller.permission.ui.handheld.v36.AppPermissionFragment;
+
+import org.uwuaosp.appops.permission.UwuAppPolicyDetail;
 
 /**
  * Wrapper over AppPermissionFragment
@@ -29,6 +35,12 @@ public class AppPermissionWrapperFragment extends PermissionsCollapsingToolbarBa
     @NonNull
     @Override
     public PreferenceFragmentCompat createPreferenceFragment() {
+        if (SdkLevel.isAtLeastV()
+                && getArguments() != null
+                && UwuAppPolicyDetail.supports(
+                        getArguments().getString(Intent.EXTRA_PERMISSION_GROUP_NAME))) {
+            return new AppPermissionFragment();
+        }
         return AppPermissionFragmentCompat.createFragment(getContext());
     }
 
