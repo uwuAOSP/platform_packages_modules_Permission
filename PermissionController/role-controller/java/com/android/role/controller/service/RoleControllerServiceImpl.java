@@ -19,10 +19,12 @@ package com.android.role.controller.service;
 import android.annotation.UserIdInt;
 import android.app.role.RoleControllerService;
 import android.app.role.RoleManager;
+import android.content.ContentResolver;
 import android.content.Context;
 import android.content.pm.ApplicationInfo;
 import android.os.Process;
 import android.os.UserHandle;
+import android.provider.Settings;
 import android.util.ArrayMap;
 import android.util.ArraySet;
 import android.util.Log;
@@ -50,6 +52,10 @@ public class RoleControllerServiceImpl extends RoleControllerService {
     private static final String LOG_TAG = RoleControllerServiceImpl.class.getSimpleName();
 
     private static final boolean DEBUG = false;
+
+    private static final String UWU_ASSISTANT = "org.uwuaosp.assistant";
+    private static final String GOOGLE_ASSISTANT = "com.google.android.googlequicksearchbox";
+    private static final String ASSISTANT_MIGRATED = "uwu_default_assistant_migrated";
 
     public static volatile SetActiveUserForRoleMethod sSetActiveUserForRoleMethod;
 
@@ -230,9 +236,36 @@ public class RoleControllerServiceImpl extends RoleControllerService {
                     removeRoleHolderInternal(role, packageName, false);
                 }
             }
+
+            if (RoleManager.ROLE_ASSISTANT.equals(roleName)) {
+                migrateAssistantDefault(role);
+            }
         }
 
         return true;
+    }
+
+    // A new config_defaultAssistant does not replace an existing, qualified role holder.
+    // Migrate the old Google default once, before voice interaction starts at user unlock.
+    @WorkerThread
+    private void migrateAssistantDefault(@NonNull Role role) {
+        if (!role.getDefaultHoldersAsUser(mUser, mContext).contains(UWU_ASSISTANT)) {
+            return;
+        }
+        ContentResolver resolver = UserUtils.getUserContext(mContext, mUser).getContentResolver();
+        if (Settings.Secure.getInt(resolver, ASSISTANT_MIGRATED, 0) != 0) {
+            return;
+        }
+
+        List<String> holders = mUserRoleManager.getRoleHolders(RoleManager.ROLE_ASSISTANT);
+        boolean replaceGoogle = holders.size() == 1 && GOOGLE_ASSISTANT.equals(holders.get(0))
+                && mContext.getPackageManager().isDeviceUpgrading();
+        if (replaceGoogle && !onAddRoleHolder(RoleManager.ROLE_ASSISTANT, UWU_ASSISTANT, 0)) {
+            Log.w(LOG_TAG, "Could not migrate assistant for user " + mUser.getIdentifier());
+            return;
+        }
+        // Remember fresh installs, other assistants and None as well. Never reapply on later OTAs.
+        Settings.Secure.putInt(resolver, ASSISTANT_MIGRATED, 1);
     }
 
     @Override
